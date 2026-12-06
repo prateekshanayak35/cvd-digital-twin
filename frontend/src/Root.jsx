@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Intro from './Intro.jsx'
 import Auth from './Auth.jsx'
-import App from './App.jsx'
+import Home from './Home.jsx'
 import { clearToken, fetchMe, getToken, saveToken } from './api.js'
 import './Auth.css'
 
@@ -27,10 +27,10 @@ export default function Root() {
     setSession({ token: data.access_token, user: data.user })
   }
 
-  const handleLogout = () => {
+  const handleLogout = useCallback(() => {
     clearToken()
     setSession(null)
-  }
+  }, [])
 
   if (!introDone) {
     return <Intro onDone={finishIntro} />
@@ -48,15 +48,5 @@ export default function Root() {
     return <Auth onLoggedIn={handleLoggedIn} />
   }
 
-  return (
-    <>
-      <div className="session-bar">
-        <span>Signed in as {session.user.name}</span>
-        <button type="button" onClick={handleLogout}>
-          Log out
-        </button>
-      </div>
-      <App />
-    </>
-  )
+  return <Home token={session.token} user={session.user} onLogout={handleLogout} />
 }

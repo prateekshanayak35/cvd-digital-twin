@@ -55,3 +55,13 @@ export const login = (email, password) =>
   request('/login', { method: 'POST', body: { email, password } })
 
 export const fetchMe = (token) => request('/me', { token })
+
+// The three risk tools (they need a logged-in user's token)
+export const predictRisk = (token, patient) =>
+  request('/predict', { method: 'POST', body: patient, token })
+
+export const explainRisk = (token, patient) =>
+  request('/explain', { method: 'POST', body: patient, token })
+
+export const findChanges = (token, patient) =>
+  request('/counterfactual', { method: 'POST', body: patient, token })

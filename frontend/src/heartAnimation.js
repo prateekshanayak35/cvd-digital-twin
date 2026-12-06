@@ -305,3 +305,59 @@ export function startHeartAnimation(canvas, { onFinish, duration = 9.2 } = {}) {
     cancelAnimationFrame(frame);
   };
 }
+
+// A small, still version of the heart for the corner of the home screen.
+// It does not beat: the sparkles just twinkle gently.
+export function startStillHeart(canvas) {
+  const ctx = canvas.getContext("2d");
+  const sprites = COLORS.map(makeSprite);
+  const particles = makeParticles().filter((_, i) => i % 2 === 0);
+  const startTime = performance.now();
+  let frame = 0;
+  let stopped = false;
+
+  function draw(now) {
+    if (stopped) return;
+    const t = (now - startTime) / 1000;
+
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const pixelWidth = Math.round(rect.width * dpr);
+    const pixelHeight = Math.round(rect.height * dpr);
+    if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+    const scale = Math.min(
+      (rect.height * 0.94) / (GRID_TOP - GRID_BOTTOM),
+      (rect.width * 0.94) / 28
+    );
+    const sizeFactor = clamp(Math.min(rect.width, rect.height) / 300, 0.2, 1);
+
+    ctx.globalCompositeOperation = "lighter";
+    for (const p of particles) {
+      const x = centerX + p.targetX * scale;
+      const y = centerY - p.targetY * scale;
+      const twinkle = 0.6 + 0.4 * Math.sin(t * p.twinkleSpeed + p.twinklePhase);
+      ctx.globalAlpha = clamp(twinkle * 0.8 * p.glow, 0, 1);
+      const radius = p.size * 3.6 * sizeFactor * p.glow;
+      ctx.drawImage(sprites[p.color], x - radius, y - radius, radius * 2, radius * 2);
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+
+    frame = requestAnimationFrame(draw);
+  }
+
+  frame = requestAnimationFrame(draw);
+
+  return () => {
+    stopped = true;
+    cancelAnimationFrame(frame);
+  };
+}
